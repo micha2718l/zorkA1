@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Zork - Code Explorer & Live Editor</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/monokai.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🗝️ Interactive Zork Code Explorer</h1>
+            <p class="subtitle">Play the legendary text adventure while exploring its source code in real-time</p>
+            <div class="header-controls">
+                <button id="toggle-layout" class="btn">⚡ Toggle Layout</button>
+                <button id="toggle-theme" class="btn">🌓 Dark/Light</button>
+                <button id="show-tutorial" class="btn">📚 Tutorial</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content" id="main-content">
+            <!-- Left Panel: Game Play -->
+            <div class="panel game-panel">
+                <div class="panel-header">
+                    <h2>🎮 Game Terminal</h2>
+                    <div class="panel-controls">
+                        <button id="restart-game" class="btn-small">🔄 Restart</button>
+                        <button id="save-game" class="btn-small">💾 Save</button>
+                        <button id="load-game" class="btn-small">📂 Load</button>
+                    </div>
+                </div>
+                <div class="panel-content">
+                    <div id="game-output" class="terminal-output"></div>
+                    <div class="terminal-input-wrapper">
+                        <span class="prompt">&gt;</span>
+                        <input type="text" id="game-input" class="terminal-input" placeholder="Type your command..." autocomplete="off">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Middle Panel: Code Viewer -->
+            <div class="panel code-panel">
+                <div class="panel-header">
+                    <h2>📜 Source Code</h2>
+                    <div class="panel-controls">
+                        <select id="file-selector" class="file-selector">
+                            <option value="">Select a file...</option>
+                        </select>
+                        <button id="sync-code" class="btn-small active" title="Auto-sync with game location">🔗 Sync</button>
+                    </div>
+                </div>
+                <div class="panel-content">
+                    <div class="code-info">
+                        <span id="current-location">Location: <strong>Unknown</strong></span>
+                        <span id="current-file">File: <strong>None</strong></span>
+                    </div>
+                    <textarea id="code-viewer"></textarea>
+                </div>
+            </div>
+
+            <!-- Right Panel: State Inspector -->
+            <div class="panel inspector-panel">
+                <div class="panel-header">
+                    <h2>🔍 Game State</h2>
+                    <div class="panel-controls">
+                        <button id="refresh-state" class="btn-small">🔄</button>
+                    </div>
+                </div>
+                <div class="panel-content">
+                    <div class="tabs">
+                        <button class="tab-btn active" data-tab="variables">Variables</button>
+                        <button class="tab-btn" data-tab="objects">Objects</button>
+                        <button class="tab-btn" data-tab="trace">Execution</button>
+                        <button class="tab-btn" data-tab="help">Help</button>
+                    </div>
+                    
+                    <div class="tab-content active" id="tab-variables">
+                        <div class="state-section">
+                            <h3>Current State</h3>
+                            <div id="current-state" class="state-display">
+                                <div class="state-item">
+                                    <label>Location:</label>
+                                    <span id="state-location">West of House</span>
+                                </div>
+                                <div class="state-item">
+                                    <label>Score:</label>
+                                    <span id="state-score">0 / 350</span>
+                                </div>
+                                <div class="state-item">
+                                    <label>Moves:</label>
+                                    <span id="state-moves">0</span>
+                                </div>
+                                <div class="state-item">
+                                    <label>Light:</label>
+                                    <span id="state-light">Yes</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="state-section">
+                            <h3>Inventory</h3>
+                            <ul id="inventory-list" class="item-list">
+                                <li class="empty">Nothing in inventory</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-objects">
+                        <div class="state-section">
+                            <h3>Nearby Objects</h3>
+                            <ul id="objects-list" class="item-list">
+                                <li>Loading...</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="state-section">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <h3>🌳 Object Tree</h3>
+                                <button id="toggle-object-tree" class="btn-small">Show</button>
+                            </div>
+                            <div id="object-tree-container" style="display: none;"></div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-trace">
+                        <div class="state-section">
+                            <h3>Execution Trace</h3>
+                            <div id="execution-trace" class="trace-display">
+                                <div class="trace-item">
+                                    <span class="trace-time">00:00</span>
+                                    <span class="trace-msg">Game started</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="state-section">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <h3>🔍 Parser Debugger</h3>
+                                <button id="toggle-parser-debug" class="btn-small">Show</button>
+                            </div>
+                            <div id="parser-debugger-container" style="display: none;"></div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-help">
+                        <div class="help-content">
+                            <h3>Quick Help</h3>
+                            <h4>Game Commands:</h4>
+                            <ul>
+                                <li><code>north, south, east, west</code> - Move</li>
+                                <li><code>take [object]</code> - Pick up item</li>
+                                <li><code>examine [object]</code> - Look closely</li>
+                                <li><code>inventory</code> - Check items</li>
+                                <li><code>open [object]</code> - Open something</li>
+                            </ul>
+                            
+                            <h4>Editor Features:</h4>
+                            <ul>
+                                <li><strong>Auto-Sync:</strong> Code viewer follows your location</li>
+                                <li><strong>Click lines:</strong> Jump to definitions</li>
+                                <li><strong>Search:</strong> Ctrl+F in code</li>
+                            </ul>
+
+                            <h4>Learning Tips:</h4>
+                            <ul>
+                                <li>Watch how rooms are defined in <code>1dungeon.zil</code></li>
+                                <li>Actions are in <code>1actions.zil</code></li>
+                                <li>Parser logic in <code>gparser.zil</code></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Panel: Editor (expandable) -->
+        <div class="editor-panel collapsed" id="editor-panel">
+            <div class="panel-header">
+                <h2>✏️ Live Code Editor</h2>
+                <div class="panel-controls">
+                    <button id="toggle-editor" class="btn-small">📌 Toggle Editor</button>
+                    <button id="run-code" class="btn-small btn-primary" disabled>▶️ Compile & Reload</button>
+                    <button id="reset-code" class="btn-small">↩️ Reset</button>
+                </div>
+            </div>
+            <div class="panel-content">
+                <div class="editor-info">
+                    <span>⚠️ Experimental: Edit ZIL code and recompile on the fly</span>
+                    <span id="editor-status" class="status-indicator">Ready</span>
+                </div>
+                <textarea id="code-editor"></textarea>
+            </div>
+        </div>
+
+        <!-- Tutorial Overlay -->
+        <div class="tutorial-overlay" id="tutorial-overlay" style="display: none;">
+            <div class="tutorial-modal">
+                <button class="close-btn" id="close-tutorial">&times;</button>
+                <h2>Welcome to Interactive Zork!</h2>
+                <div class="tutorial-content">
+                    <div class="tutorial-step">
+                        <h3>🎮 What is Zork?</h3>
+                        <p>Zork is the legendary 1980 text adventure game that helped define interactive fiction. You explore the Great Underground Empire, solve puzzles, and collect treasures.</p>
+                    </div>
+                    
+                    <div class="tutorial-step">
+                        <h3>📚 What is ZIL?</h3>
+                        <p>ZIL (Zork Implementation Language) is a LISP-like language created at MIT. This is the actual source code from Infocom! You're seeing how game worlds were programmed in the 1980s.</p>
+                    </div>
+                    
+                    <div class="tutorial-step">
+                        <h3>🔍 How This Works</h3>
+                        <p><strong>Left:</strong> Play the game normally<br>
+                        <strong>Middle:</strong> See the source code for your current location<br>
+                        <strong>Right:</strong> Inspect game state, objects, and execution</p>
+                    </div>
+                    
+                    <div class="tutorial-step">
+                        <h3>🚀 Getting Started</h3>
+                        <ol>
+                            <li>Type commands in the game terminal (try "north", "examine house", "take lamp")</li>
+                            <li>Watch the code viewer automatically show relevant source code</li>
+                            <li>Click on file names to explore different parts of the codebase</li>
+                            <li>Use the State Inspector to see what's happening behind the scenes</li>
+                        </ol>
+                    </div>
+
+                    <div class="tutorial-step">
+                        <h3>💡 Learning Mode</h3>
+                        <p>As you play, annotations will appear showing:
+                        <ul>
+                            <li>How rooms are defined (<code>OBJECT</code> declarations)</li>
+                            <li>How the parser interprets commands</li>
+                            <li>How game state is tracked</li>
+                            <li>How actions modify the world</li>
+                        </ul>
+                        </p>
+                    </div>
+                </div>
+                <button id="start-playing" class="btn btn-primary btn-large">Start Exploring! 🎮</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/commonlisp/commonlisp.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/search/search.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/search/searchcursor.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/dialog/dialog.min.js"></script>
+    <script src="zmachine-enhanced.js"></script>
+    <script src="parser-debugger.js"></script>
+    <script src="object-tree.js"></script>
+    <script src="zvm.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

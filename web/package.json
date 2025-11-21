@@ -1,0 +1,30 @@
+{
+  "name": "interactive-zork-explorer",
+  "version": "1.0.0",
+  "description": "Interactive code explorer for Zork I - Play while learning ZIL programming",
+  "main": "web/app.js",
+  "scripts": {
+    "start": "cd web && python3 -m http.server 8000",
+    "dev": "cd web && npx http-server -p 8000 -o",
+    "serve": "cd web && python3 -m http.server 8000"
+  },
+  "keywords": [
+    "zork",
+    "interactive-fiction",
+    "zil",
+    "educational",
+    "game-programming",
+    "retro-computing",
+    "z-machine"
+  ],
+  "author": "Educational Project",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/interactive-zork-explorer"
+  }
+}
